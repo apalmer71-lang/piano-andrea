@@ -1,0 +1,874 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Piano Andrea</title>
+<style>
+:root{
+  --dark:#1A2940;--primary:#2E6DA4;--accent:#E8821A;
+  --g1:#1E6B4A;--g2:#2471A3;--g3:#7D3C98;
+  --warn:#C0392B;--gold:#D4AC0D;--green:#2E8B57;
+  --bg:#F2F4F7;--white:#fff;--grey:#8896A5;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  background:var(--bg);color:var(--dark);font-size:15px}
+
+/* ══ CSS-ONLY TABS ══════════════════════════════════════════
+   Radio inputs nascosti + label come tab.
+   La sezione corrispondente appare solo se il radio è checked.
+*/
+.tab-inputs{display:none}
+
+/* wrapper */
+.tabs-wrap{display:flex;flex-direction:column;min-height:100vh}
+
+/* ── NAV BARRE (top + bottom) ── */
+.tabnav{
+  background:var(--dark);
+  display:flex;
+  position:sticky;
+  z-index:100;
+  overflow-x:auto;
+  -webkit-overflow-scrolling:touch;
+  scrollbar-width:none;
+}
+.tabnav::-webkit-scrollbar{display:none}
+.tabnav-top{top:0;border-bottom:1px solid rgba(255,255,255,.1)}
+.tabnav-bot{bottom:0;border-top:1px solid rgba(255,255,255,.1);
+  position:fixed;left:0;right:0}
+
+.tabnav label{
+  flex:1;min-width:60px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:2px;padding:10px 6px;
+  color:#667799;font-size:9.5px;font-weight:600;
+  letter-spacing:.3px;text-transform:uppercase;
+  cursor:pointer;border-bottom:2px solid transparent;
+  transition:color .15s;white-space:nowrap;
+  -webkit-tap-highlight-color:transparent;
+  user-select:none;
+}
+.tabnav label .ti{font-size:19px;line-height:1}
+
+/* active tab styles — uno per tab */
+#t-home:checked ~ .tabs-wrap .tabnav label[for="t-home"],
+#t-piano:checked ~ .tabs-wrap .tabnav label[for="t-piano"],
+#t-nuoto:checked ~ .tabs-wrap .tabnav label[for="t-nuoto"],
+#t-video:checked ~ .tabs-wrap .tabnav label[for="t-video"],
+#t-tracker:checked ~ .tabs-wrap .tabnav label[for="t-tracker"]{
+  color:#6DD5A8;border-bottom-color:#6DD5A8;
+}
+
+/* ── PAGINE ── */
+.page{display:none;padding-bottom:80px}
+#t-home:checked    ~ .tabs-wrap #p-home,
+#t-piano:checked   ~ .tabs-wrap #p-piano,
+#t-nuoto:checked   ~ .tabs-wrap #p-nuoto,
+#t-video:checked   ~ .tabs-wrap #p-video,
+#t-tracker:checked ~ .tabs-wrap #p-tracker{display:block}
+
+/* ══ HERO ══════════════════════════════════════════════════ */
+.hero{background:linear-gradient(150deg,#0D1F35 0%,#1A3A5C 55%,#1E6B4A 100%);
+  padding:36px 20px 28px;text-align:center}
+.hero-tag{display:inline-block;background:rgba(232,130,26,.2);color:var(--accent);
+  font-size:10px;font-weight:700;letter-spacing:1.8px;text-transform:uppercase;
+  padding:5px 14px;border-radius:20px;border:1px solid rgba(232,130,26,.3);margin-bottom:14px}
+.hero h1{font-size:clamp(26px,7vw,40px);font-weight:800;color:white;
+  letter-spacing:-1px;line-height:1.1;margin-bottom:8px}
+.hero h1 span{color:#6DD5A8}
+.hero-sub{color:#9BB3CC;font-size:13px;margin-bottom:18px;line-height:1.5}
+.hero-quote{background:rgba(255,255,255,.06);border-left:3px solid var(--gold);
+  border-radius:0 10px 10px 0;padding:13px 16px;text-align:left;
+  font-style:italic;color:#C8D8E8;font-size:12.5px;line-height:1.7;margin-bottom:18px}
+.hpills{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.hpill{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.15);
+  border-radius:30px;padding:6px 14px;color:white;font-size:12px;font-weight:600}
+.hpill b{color:#6DD5A8}
+
+/* ══ LAYOUT ════════════════════════════════════════════════ */
+.sec{padding:16px 14px 0}
+.sec-title{font-size:15px;font-weight:800;color:var(--dark);
+  margin-bottom:10px;padding-bottom:8px;border-bottom:2px solid currentColor;
+  display:flex;align-items:center;gap:8px}
+.sec-title.g1{color:var(--g1);border-color:var(--g1)}
+.sec-title.g2{color:var(--g2);border-color:var(--g2)}
+.sec-title.g3{color:var(--g3);border-color:var(--g3)}
+.sec-title.warn{color:var(--warn);border-color:var(--warn)}
+.sec-title.acc{color:var(--accent);border-color:var(--accent)}
+
+.card{background:var(--white);border-radius:14px;
+  box-shadow:0 2px 12px rgba(26,41,64,.08);padding:14px 16px;margin-bottom:10px}
+.card.gold{background:#FFFBEA;border-left:4px solid var(--gold)}
+.card.warn{background:#FEF0EE;border-left:4px solid var(--warn)}
+.card.green{background:#EBF7F0;border-left:4px solid var(--green)}
+.card.blue{background:#EAF2FB;border-left:4px solid var(--primary)}
+.card p{font-size:13px;line-height:1.7}
+
+.pbanner{border-radius:14px;padding:14px 16px;color:white;margin-bottom:8px}
+.pbanner.p1{background:linear-gradient(120deg,#1E6B4A,#27AE60)}
+.pbanner.p2{background:linear-gradient(120deg,#2471A3,#3498DB)}
+.pbanner.p3{background:linear-gradient(120deg,#7D3C98,#AF7AC5)}
+.pbanner h2{font-size:16px;font-weight:800;margin-bottom:2px}
+.pbanner p{font-size:12px;opacity:.85}
+.pbadge{display:inline-block;background:rgba(255,255,255,.2);border-radius:20px;
+  padding:3px 10px;font-size:10px;font-weight:700;margin-bottom:6px}
+
+/* ══ DETAILS/SUMMARY — NATIVI iOS ════════════════════════════
+   <details> e <summary> sono HTML nativo, funzionano SEMPRE
+   su Safari iOS senza nessun JavaScript.
+*/
+details{
+  background:var(--white);
+  border-radius:14px;
+  box-shadow:0 2px 12px rgba(26,41,64,.08);
+  margin-bottom:10px;
+  overflow:hidden;
+}
+details summary{
+  display:flex;
+  align-items:stretch;
+  cursor:pointer;
+  list-style:none;
+  -webkit-tap-highlight-color:rgba(0,0,0,0.05);
+  min-height:66px;
+}
+details summary::-webkit-details-marker{display:none}
+
+.sum-dot{
+  width:56px;flex-shrink:0;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  font-weight:800;font-size:11px;color:white;
+  text-transform:uppercase;letter-spacing:.5px;line-height:1.3;
+}
+.sum-dot.p1{background:var(--g1)}
+.sum-dot.p2{background:var(--g2)}
+.sum-dot.p3{background:var(--g3)}
+.sum-dot.rest{background:var(--grey)}
+.sum-dot.vd{background:#FF0000;font-size:13px;font-weight:900}
+.sum-dot.nu{background:var(--g2);font-size:18px}
+
+.sum-body{flex:1;padding:12px 12px 12px 14px;
+  display:flex;flex-direction:column;justify-content:center;min-width:0}
+.sum-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.sum-name{font-weight:700;font-size:13.5px;color:var(--dark);flex:1;line-height:1.35}
+.sum-right{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex-shrink:0}
+.sum-dur{font-size:11px;font-weight:700;background:#EAF2FB;color:var(--primary);
+  padding:3px 10px;border-radius:12px;white-space:nowrap}
+.sum-arr{font-size:13px;color:var(--grey)}
+details[open] .sum-arr{transform:rotate(180deg);display:inline-block}
+.sum-hint{font-size:11px;color:var(--grey);margin-top:4px;line-height:1.5}
+
+/* ── Contenuto dentro details ── */
+.det-inner{padding:4px 14px 16px;border-top:1px solid #EEF2F7}
+.det-head{font-size:11px;font-weight:700;color:var(--primary);
+  margin:10px 0 6px;text-transform:uppercase;letter-spacing:.5px}
+
+/* ── Righe esercizio ── */
+.step{padding:9px 0;border-bottom:1px dashed #EEF2F7}
+.step:last-of-type{border-bottom:none}
+.step-row{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.step-l{flex:1;min-width:0}
+.step-name{font-weight:700;font-size:13px;color:var(--dark);line-height:1.35}
+.step-sub{font-size:12px;color:var(--grey);margin-top:3px;line-height:1.5}
+.step-r{flex-shrink:0;display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.step-min{font-size:13px;font-weight:800;background:#EAF2FB;color:var(--primary);
+  padding:3px 11px;border-radius:10px;white-space:nowrap}
+.step-min.act{background:#EBF7F0;color:var(--g1)}
+.step-min.tot{background:var(--dark);color:#6DD5A8}
+.step-pain{font-size:10.5px;font-weight:600;padding:2px 8px;border-radius:10px}
+.p-ok{background:#EBF7F0;color:var(--green)}
+.p-2{background:#FFF8E1;color:#E67E22}
+.p-3{background:#FEF0EE;color:var(--warn)}
+.step.tot-row{background:var(--dark);border-radius:10px;
+  padding:9px 12px;margin-top:6px;border:none}
+.step.tot-row .step-name{color:white}
+.step.tot-row .step-sub{color:#9BB3CC}
+
+/* ── Video pills ── */
+.vids{display:flex;flex-wrap:wrap;gap:6px;
+  margin-top:10px;padding-top:10px;border-top:1px solid #EEF2F7}
+.vids-lbl{font-size:11px;font-weight:700;color:var(--grey);width:100%;margin-bottom:2px}
+.vpill{display:inline-flex;align-items:center;gap:4px;
+  background:#FF0000;color:white;font-size:11.5px;font-weight:700;
+  padding:5px 12px;border-radius:20px;text-decoration:none;white-space:nowrap}
+.vpill small{font-weight:400;font-size:10px;opacity:.85}
+
+/* ── Nuoto/pool ── */
+.pool-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;
+  margin-bottom:12px;border-radius:12px;
+  box-shadow:0 2px 12px rgba(26,41,64,.08)}
+.pool-wrap table{width:100%;border-collapse:collapse;font-size:12px;
+  background:white;min-width:300px}
+.pool-wrap th{background:var(--g2);color:white;padding:9px 8px;
+  text-align:center;font-size:11px;font-weight:700}
+.pool-wrap th:first-child{text-align:left}
+.pool-wrap td{padding:8px;border-bottom:1px solid #EEF2F7;
+  text-align:center;line-height:1.4}
+.pool-wrap td:first-child{text-align:left;font-size:12px}
+.pool-wrap tr:last-child td{border-bottom:none}
+.pool-wrap tr:nth-child(even) td{background:#F7FAFD}
+.pool-wrap .ph1{background:#EBF7F0!important;font-weight:700;
+  color:var(--g1);font-size:11.5px;padding:7px 8px}
+.pool-wrap .ph2{background:#EAF2FB!important;font-weight:700;
+  color:var(--g2);font-size:11.5px}
+.pool-wrap .ph3{background:#F5EEF8!important;font-weight:700;
+  color:var(--g3);font-size:11.5px}
+.pool-wrap strong{font-weight:800}
+
+/* ── FC zones ── */
+.fcz{padding:10px 14px;border-radius:10px;margin-bottom:8px}
+.fcz h4{font-size:13px;font-weight:700;margin-bottom:2px}
+.fcz p{font-size:12px;line-height:1.5}
+.fz1{background:#E8F5E9;border-left:4px solid #66BB6A}
+.fz2{background:#E3F2FD;border-left:4px solid #42A5F5}
+.fz3{background:#FFF8E1;border-left:4px solid #FFA726}
+.fz4{background:#FFF3E0;border-left:4px solid #EF6C00}
+.fz5{background:#FEEBEE;border-left:4px solid #E53935}
+
+/* ── video index ── */
+.vi-card{background:var(--white);border-radius:14px;
+  box-shadow:0 2px 12px rgba(26,41,64,.08);overflow:hidden;margin-bottom:10px}
+.vi-band{background:var(--dark);color:white;padding:10px 14px;
+  font-weight:800;font-size:13px}
+.vi-item{display:flex;align-items:flex-start;gap:12px;padding:12px 14px;
+  border-bottom:1px solid #EEF2F7;text-decoration:none;color:inherit}
+.vi-item:last-child{border-bottom:none}
+.vi-item:active{background:#EAF2FB}
+.vi-num{width:36px;height:36px;border-radius:8px;background:#FF0000;
+  color:white;display:flex;align-items:center;justify-content:center;
+  font-weight:800;font-size:13px;flex-shrink:0}
+.vi-text{flex:1;min-width:0}
+.vi-title{font-weight:700;font-size:13px;color:var(--dark);line-height:1.3}
+.vi-desc{font-size:12px;color:var(--grey);margin-top:3px;line-height:1.4}
+.vi-tag{display:inline-block;font-size:10px;font-weight:700;
+  padding:2px 8px;border-radius:10px;margin-top:3px}
+.vt1{background:#EBF7F0;color:var(--g1)}.vt2{background:#EAF2FB;color:var(--g2)}
+.vt3{background:#F5EEF8;color:var(--g3)}.vtn{background:#E3F2FD;color:#1565C0}
+.vtc{background:#FFF3E0;color:#E65100}.vts{background:#E8F5E9;color:#2E7D32}
+.vth{background:#FEF0EE;color:var(--warn)}.vtb{background:#F3E5F5;color:#6A1B9A}
+
+/* ── farmaci ── */
+.ph-item{background:white;border-radius:12px;
+  box-shadow:0 2px 12px rgba(26,41,64,.08);
+  padding:13px 15px;border-left:4px solid var(--warn);margin-bottom:8px}
+.ph-name{font-weight:800;font-size:13px;color:var(--warn);margin-bottom:4px}
+.ph-note{font-size:12.5px;color:var(--grey);line-height:1.6}
+
+/* ── weight bar ── */
+.wbar{background:white;border-radius:12px;
+  box-shadow:0 2px 12px rgba(26,41,64,.08);padding:14px;margin-bottom:10px}
+.wbar h4{font-size:13px;font-weight:700;margin-bottom:10px}
+.wphases{display:flex;gap:5px;margin-bottom:5px}
+.wp{flex:1}.wpbar{height:9px;border-radius:5px;margin-bottom:3px}
+.wpbar.p1{background:var(--g1)}.wpbar.p2{background:var(--g2)}.wpbar.p3{background:var(--g3)}
+.wplbl{font-size:9.5px;color:var(--grey);text-align:center}
+.wnums{display:flex;justify-content:space-between;font-size:11.5px;font-weight:700}
+
+/* ── motive ── */
+.motive{background:white;border-radius:12px;
+  box-shadow:0 2px 12px rgba(26,41,64,.08);
+  padding:12px 14px;display:flex;gap:11px;margin-bottom:8px}
+.motive-icon{font-size:22px;flex-shrink:0}
+.motive-p{font-weight:700;font-size:13px;margin-bottom:3px}
+.motive-s{font-size:12.5px;color:var(--grey);line-height:1.55}
+
+/* ── tracker ── */
+.tgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.tm{background:white;border-radius:12px;
+  box-shadow:0 2px 12px rgba(26,41,64,.08);padding:12px}
+.tm h4{font-size:12px;font-weight:800;text-align:center;margin-bottom:8px}
+.tf{margin-bottom:6px}
+.tf label{font-size:10px;font-weight:600;color:var(--grey);display:block;margin-bottom:2px}
+.tf input{width:100%;border:1.5px solid #DEE5EE;border-radius:8px;
+  padding:6px 8px;font-size:13px;background:var(--bg);
+  font-family:inherit;-webkit-appearance:none;color:var(--dark)}
+.tf input:focus{outline:none;border-color:var(--primary);background:white}
+.save-btn{background:var(--primary);color:white;border:none;border-radius:10px;
+  padding:13px;font-size:14px;font-weight:700;width:100%;
+  font-family:inherit;-webkit-appearance:none;cursor:pointer}
+.save-ok{display:none;text-align:center;color:var(--green);font-weight:700;
+  font-size:13px;margin-top:8px;padding:8px;background:#EBF7F0;border-radius:8px}
+
+/* ── closing ── */
+.closing{background:var(--dark);border-radius:14px;
+  padding:22px 18px;text-align:center;margin:14px 0}
+.closing p{font-size:13.5px;line-height:1.75;font-style:italic;
+  color:#BDD7EF;margin-bottom:8px}
+.closing small{font-size:11px;color:#607D8B}
+
+/* tw table */
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch;margin-bottom:12px}
+.tw table{width:100%;border-collapse:collapse;background:white;
+  border-radius:12px;overflow:hidden;
+  box-shadow:0 2px 12px rgba(26,41,64,.08);font-size:12px;min-width:280px}
+.tw th{background:var(--g3);color:white;padding:8px 10px;
+  text-align:left;font-size:11px;font-weight:700}
+.tw td{padding:8px 10px;border-bottom:1px solid #EEF2F7;vertical-align:top;line-height:1.5}
+.tw tr:last-child td{border-bottom:none}
+.tw tr:nth-child(even) td{background:#F7FAFD}
+.tw td a{color:var(--g3);font-weight:700}
+</style>
+</head>
+<body>
+
+<!-- ══ RADIO INPUTS (nascosti, controllano i tab) ══════════ -->
+<input type="radio" class="tab-inputs" name="tab" id="t-home" checked>
+<input type="radio" class="tab-inputs" name="tab" id="t-piano">
+<input type="radio" class="tab-inputs" name="tab" id="t-nuoto">
+<input type="radio" class="tab-inputs" name="tab" id="t-video">
+<input type="radio" class="tab-inputs" name="tab" id="t-tracker">
+
+<div class="tabs-wrap">
+
+<!-- ══ NAV TOP ══════════════════════════════════════════════ -->
+<nav class="tabnav tabnav-top">
+  <label for="t-home"><span class="ti">🏠</span>Info</label>
+  <label for="t-piano"><span class="ti">📅</span>Piano</label>
+  <label for="t-nuoto"><span class="ti">🏊</span>Nuoto</label>
+  <label for="t-video"><span class="ti">🎥</span>Video</label>
+  <label for="t-tracker"><span class="ti">📊</span>Tracker</label>
+</nav>
+
+<!-- ══ PAGINE ════════════════════════════════════════════════ -->
+
+<!-- ── HOME ──────────────────────────────────────────────── -->
+<div class="page" id="p-home">
+  <div class="hero">
+    <div class="hero-tag">Piano 12 mesi · Giugno 2026</div>
+    <h1>Il tuo ritorno<br><span>al bosco</span></h1>
+    <p class="hero-sub">Andrea Palmerini · 55 anni<br>86 kg → 75 kg · Lesione meniscale sx</p>
+    <div class="hero-quote">"Quei boschi, quei caprioli, quelle albe ti aspettano ancora. Questo piano è il tuo percorso per tornarci — più forte, più sano, più consapevole."</div>
+    <div class="hpills">
+      <div class="hpill">⏱ <b>1h–1h20</b>/giorno</div>
+      <div class="hpill">📅 <b>6 giorni</b>/sett.</div>
+      <div class="hpill">⚖️ <b>−11 kg</b> in 12 mesi</div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="sec-title warn">🩺 Quadro Clinico</div>
+    <div class="card warn"><p><strong>⚠️ IMPORTANTE:</strong> Basato su RMN 11/06/2026 e lettera 19/06/2026 (ASL Toscana Sud Est). Visita ortopedica obbligatoria prima della Fase 3. Dolore >5/10 o gonfiore → sospendere e chiamare il medico.</p></div>
+    <div class="card"><p><strong>Lesione meniscale corno posteriore sx</strong> — No corsa, no salti, no torsioni Fasi 1–2.</p></div>
+    <div class="card"><p><strong>Geode artrosico femoro-tibiale</strong> — No carichi assiali elevati. Rinforzo muscolare per scaricare l'articolazione.</p></div>
+    <div class="card"><p><strong>Iperpressione rotulea esterna</strong> — Isometrie quadricipite, rinforzo VMO. No squat profondi Fasi 1–2.</p></div>
+    <div class="card"><p><strong>Ipertensione arteriosa</strong> (Norvasc + Vasoretic) — FC target 100–120 Fase 1, max 145 Fase 3.</p></div>
+    <div class="card"><p><strong>Colesterolo elevato</strong> — 150+ min/sett. attività moderata = terapia diretta.</p></div>
+  </div>
+
+  <div class="sec">
+    <div class="sec-title">🗓️ Struttura 12 Mesi</div>
+    <div class="pbanner p1"><div class="pbadge">FASE 1 · MESI 1–3</div><h2>🌿 Riabilitazione Attiva</h2><p>Cyclette + Isometrie + Nuoto · Menisco in guarigione</p></div>
+    <div class="pbanner p2"><div class="pbadge">FASE 2 · MESI 4–6</div><h2>🏊 Rinforzo e Transizione</h2><p>Carico aumentato · Prime uscite trail</p></div>
+    <div class="pbanner p3"><div class="pbadge">FASE 3 · MESI 7–12</div><h2>🏃 Ritorno al Bosco</h2><p>Corsa progressiva · Regime multisport</p></div>
+    <div class="card green"><p><strong>🕐 1h–1h20 per 6 giorni/settimana</strong> — 10' risc. → 50–65' attività → 10–15' core+stretching. 7° giorno: riposo attivo.</p></div>
+    <div class="wbar">
+      <h4>⚖️ 86 kg → 75 kg</h4>
+      <div class="wphases">
+        <div class="wp"><div class="wpbar p1"></div><div class="wplbl">F1 86→82</div></div>
+        <div class="wp"><div class="wpbar p2"></div><div class="wplbl">F2 82→78</div></div>
+        <div class="wp"><div class="wpbar p3" style="width:60%"></div><div class="wplbl">F3 78→75</div></div>
+      </div>
+      <div class="wnums"><span>86 kg oggi</span><span>→ −11 kg →</span><span>75 kg</span></div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="sec-title acc">🧠 Motivazione</div>
+    <div class="card gold"><p><strong>Andrea, quello che hai perso temporaneamente è enorme.</strong> Correre ogni mattina nei boschi tra caprioli, volpi, lepri e lupi non era solo sport — era meditazione, identità, connessione. Hai perso 18+ kg costruendo quella routine.<br><br><strong>Il bosco è ancora lì. I caprioli escono ancora all'alba. Tra 6 mesi ci torni.</strong></p></div>
+    <div class="motive"><div class="motive-icon">🌲</div><div><div class="motive-p">Manca la corsa nei boschi</div><div class="motive-s">Da Fase 2: camminata trail all'alba. Stessi orari, stesso percorso. Il corpo cammina, la mente corre già.</div></div></div>
+    <div class="motive"><div class="motive-icon">⚖️</div><div><div class="motive-p">Ripresa peso e demotivazione</div><div class="motive-s">Misura ogni lunedì a digiuno. Anche −200g è dopamina.</div></div></div>
+    <div class="motive"><div class="motive-icon">🎧</div><div><div class="motive-p">Noia degli isometrici</div><div class="motive-s">"Forest ambient sounds" su YouTube. Chiudi gli occhi — sei nei tuoi boschi.</div></div></div>
+    <div class="motive"><div class="motive-icon">🦵</div><div><div class="motive-p">Ansia da prestazione</div><div class="motive-s">≤3/10 vai · 4/10 riduci · ≥6/10 fermati.</div></div></div>
+    <div class="card green"><p>1. Consistenza > Intensità · 2. Il ginocchio migliora se lo muovi bene · 3. Lo sport È la tua medicina · 4. Cucina + allenamento · 5. <strong>Tra 6 mesi correrai di nuovo</strong></p></div>
+    <div class="closing">
+      <p>"Tra 12 mesi correrai di nuovo all'alba nei tuoi boschi — più leggero, più forte, con il cuore e le ginocchia in ordine."</p>
+      <p style="font-size:22px;margin-bottom:8px">🐺 I lupi ti aspettano.</p>
+      <small>22/06/2026 · Non sostituisce la valutazione ortopedica</small>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="sec-title warn">💊 Farmaci</div>
+    <div class="ph-item"><div class="ph-name">Diclofenac 100mg (5 giorni)</div><div class="ph-note">Può mascherare il dolore — non sovraccaricare il ginocchio.</div></div>
+    <div class="ph-item"><div class="ph-name">Flogo fleb 2cp (15 giorni)</div><div class="ph-note">A digiuno la mattina, prima dell'allenamento.</div></div>
+    <div class="ph-item"><div class="ph-name">Norvasc + Vasoretic</div><div class="ph-note">Non sospendere mai. Bere abbondante acqua.</div></div>
+    <div class="ph-item"><div class="ph-name">Tamsulosina</div><div class="ph-note">Alzarsi lentamente dopo esercizi sdraiati.</div></div>
+  </div>
+</div><!-- /p-home -->
+
+<!-- ── PIANO ──────────────────────────────────────────────── -->
+<div class="page" id="p-piano">
+
+  <!-- FASE 1 -->
+  <div class="sec">
+    <div class="sec-title g1">🌿 Fase 1 — Mesi 1, 2, 3</div>
+    <div class="card green"><p><strong>Dolore max 3/10.</strong> Ghiaccio dopo ogni sessione 15–20 min. Prima di iniziare: guarda Video #19 (ipertensione) e #14 (cyclette setup).</p></div>
+
+    <details>
+      <summary>
+        <div class="sum-dot p1">LUN</div>
+        <div class="sum-body">
+          <div class="sum-top">
+            <div class="sum-name">🚴 Cyclette + Isometrie + Core</div>
+            <div class="sum-right"><span class="sum-dur">75 min</span><span class="sum-arr">▼</span></div>
+          </div>
+          <div class="sum-hint">Video #1 #2 #14 #15 #16 #17</div>
+        </div>
+      </summary>
+      <div class="det-inner">
+        <div class="det-head">⏱ Struttura — 75 min totali</div>
+        <div class="step"><div class="step-row"><div class="step-l"><div class="step-name">🚴 Riscaldamento cyclette</div><div class="step-sub">Resistenza 1/10 · FC libera</div></div><div class="step-r"><span class="step-min">10 min</span></div></div></div>
+        <div class="step"><div class="step-row"><div class="step-l"><div class="step-name">🚴 Cyclette aerobica</div><div class="step-sub">FC 100–115 bpm · res. 1–2/10 · cadenza 65–75 RPM</div></div><div class="step-r"><span class="step-min act">35 min</span><span class="step-pain p-ok">Z2</span></div></div></div>
+        <div class="step"><div class="step-row"><div class="step-l"><div class="step-name">💪 Isometria Quadricipite — #1</div><div class="step-sub">4×15 · 3 sec hold · 30 sec pausa</div></div><div class="step-r"><span class="step-min">5 min</span><span class="step-pain p-ok">no dolore</span></div></div></div>
+        <div class="step"><div class="step-row"><div class="step-l"><div class="step-name">💪 SLR Sollevamento Gamba Tesa — #2</div><div class="step-sub">3×12 · 2 sec hold · 3 sec discesa lenta</div></div><div class="step-r"><span class="step-min">5 min</span><span class="step-pain p-ok">no dolore</span></div></div></div>
+        <div class="step"><div class="step-row"><div class="step-l"><div class="step-name">🔥 Addominali 4 serie — #15</div><div class="step-sub">S1–S2 crunch · S3 obliqui · S4 gambe alzate · 30 sec pausa</div></div><div class="step-r"><span class="step-min">8 min</span></div></div></div>
+        <div class="step"><div class="step-row"><div class="step-l"><div class="step-name">💪 Flessioni ×30 — #16</div></div><div class="step-r"><span class="step-min">3 min</span></div></div></div>
+        <div class="step"><div class="step-row"><div class="step-l"><div class="step-name">🧘 Stretching — #17</div><div class="step-sub">Flessori anca · IT band · polpaccio</div></div><div class="step-r"><span class="step-min">9 min</span></div></div></div>
+        <div class="step tot-row"><div class="step-row"><div class="step-l"><div class="step-name">✅ TOTALE</div><div class="step-sub">10+35+5+5+8+3+9</div></div><div class="step-r"><span class="step-min tot">75 min ✓</span></div></div></div>
+        <div class="vids"><span class="vids-lbl">🎥 Video oggi:</span>
+          <a class="vpill" href="https://www.youtube.com/results?search_query=isometria+quadricipite+ginocchio+riabilitazione" target="_blank">#1 <small>Isometria</small></a>
+          <a class="vpill" href="https://www.youtube.com/results?search_query=straight+leg+raise+SLR+riabilitazione+ginocchio" target="_blank">#2 <small>SLR</small></a>
+          <a class="vpill" href="https://www.youtube.com/results?search_query=cyclette+riabilitazione+ginocchio+altezza+sella" target="_blank">#14 <small>Cyclette</small></a>
+          <a class="vpill" href="https://www.youtube.com/results?search_query=addominali+crunch+4+serie+30+ripetizioni+varianti" target="_blank">#15 <small>Add.</small></a>
+          <a class="vpill" href="https://www.youtube.com/results?search_query=flessioni+tecnica+corretta+progressione" target="_blank">#16 <small>Fless.</small></a>
+          <a class="vpill" href="https://www.youtube.com/results?search_query=stretching+ginocchio+flessori+anca+IT+band" target="_blank">#17 <small>Stretch</small></a>
+        </div>
+      </div>
+    </details>
+
+    <details>
+      <summary>
+        <div class="sum-dot p1">MAR</div>
+        <div class="sum-body"><div class="sum-top"><div class="sum-name">🏊 Nuoto crawl / dorsale</div><div class="sum-right"><span class="sum-dur">70 min</span><span class="sum-arr">▼</span></div></div><div class="sum-hint">FC max 120 · Vietato rana · Video #12 #13 #17</div></div>
+      </summary>
+      <div class="det-inner">
+        <div class="det-head">⏱ 70 min totali</div>
+        <div class="step"><div class="step-row"><div class="step-l"><div class="step-name">🏊 Riscaldamento vasca</div><div class="step-sub">4 vasche crawl lento · respiro ogni 3 bracciate</div></div><div class="step-r"><span class="step-min">10 min</span></div></div></div>
+        <div class="step"><div class="step-row"><div class="step-l"><div class="step-name">🏊 Nuoto crawl / dorsale</div><div class="step-sub">Alterna 2 vasche crawl + 2 dorsale · FC max 120 · virata a T aperta · VIETATO rana</div></div><div class="step-r"><span class="step-min act">40 min</span><span class="step-pain p-ok">Z2</span></div></div></div>
+        <div class="step"><div class="step-row"><div class="step-l"><div class="step-name">💪 Isometria Quad. a bordo — #1</div><div class="step-sub">3×12 · seduto sul bordo</div></div><div class="step-r"><span class="step-min">5 min</span><span class="step-pain p-ok">no dolore</span></div></div></div>
+        <div class="step"><div class="step-row"><div class="step-l"><div class="step-name">🧘 Stretching bordo vasca — #17</div></div><div class="step-r"><span class="step-min">15 min</span></div></div></div>
+        <div class="step tot-row"><div class="step-row"><div class="step-l"><div class="step-name">✅ TOTALE</div><div class="step-sub">10+40+5+15</div></div><div class="step-r"><span class="step-min tot">70 min ✓</span></div></div></div>
+        <div class="vids"><span class="vids-lbl">🎥 Video oggi:</span>
+          <a class="vpill" href="https://www.youtube.com/results?search_query=nuoto+stile+libero+crawl+tecnica+principianti+italiano" target="_blank">#12 <small>Crawl</small></a>
+          <a class="vpill" href="https://www.youtube.com/results?search_query=nuoto+dorsale+tecnica+tutorial+italiano" target="_blank">#13 <small>Dorsale</small></a>
+          <a class="vpill" href="https://www.youtube.com/results?search_query=stretching+ginocchio+flessori+anca+IT+band" target="_blank">#17 <small>Stretch</small></a>
+        </div>
+      </div>
+    </details>
+
+    <details>
+      <summary>
+        <div class="sum-dot p1">MER</div>
+        <div class="sum-body"><div class="sum-top"><div class="sum-name">🚴 Cyclette + Isometrie complete + Core</div><div class="sum-right"><span class="sum-dur">80 min</span><span class="sum-arr">▼</span></div></div><div class="sum-hint">Sessione isometrie completa · Video #1–6 #15 #16</div></div>
+      </summary>
+      <div class="det-inner">
+        <div class="det-head">⏱ 80 min totali</div>
+        <div class="step"><div class="step-row"><div class="step-l"><div class="step-name">🚴 Risc. + Cyclette aerobica</div><div class="step-sub">FC 100–115 · res. 1–2/10</div></div><div class="step-r"><span class="step-min act">35 min</span></div></div></div>
+        <div class="step"><div class="step-row"><div class="step-l"><div class="step-name">💪 Isometria Quad. — #1</div><div class="step-sub">4×15 · 3 sec hold</div></div><div class="step-r"><span class="step-min">5 min</span><span class="step-pain p-ok">no dolore</span></div></div></div>
+        <div class="step"><div class="step-row"><div class="step-l"><div class="step-name">💪 SLR — #2</div><div class="step-sub">3×12</div></div><div class="step-r"><span class="step-min">4 min</span><span class="step-pain p-ok">no dolore</span></div></div></div>
+        <div class="step"><div class="step-row"><div class="step-l"><div class="step-name">💪 TKE Isometria Terminale — #3</div><div class="step-sub">3×15 · asciugamano sotto il ginocchio</div></div><div class="step-r"><span class="step-min">4 min</span><span class="step-pain p-ok">bruciore OK</span></div></div></div>
+        <div class="step"><div class="step-row"><div class="step-l"><div class="step-name">💪 Wall Squat 20–30° — #4</div><div class="step-sub">3×30 sec</div></div><div class="step-r"><span class="step-min">3 min</span><span class="step-pain p-2">max 2/10</span></div></div></div>
+        <div class="step"><div class="step-row"><div class="step-l"><div class="step-name">💪 Clam Shell cavigliera — #5</div><div class="step-sub">3×15/lato · 0.5–1 kg</div></div><div class="step-r"><span class="step-min">4 min</span><span class="step-pain p-ok">no dolore</span></div></div></div>
+        <div class="step"><div class="step-row"><div class="step-l"><div class="step-name">💪 Ponte Glutei — #6</div><div class="step-sub">3×15 · 3 sec isometria</div></div><div class="step-r"><span class="step-min">3 min</span><span class="step-pain p-ok">no dolore</span></div></div></div>
+        <div class="step"><div class="step-row"><div class="step-l"><div class="step-name">🔥 Addominali 4×30 — #15</div></div><div class="step-r"><span class="step-min">8 min</span></div></div></div>
+        <div class="step"><div class="step-row"><div class="step-l"><div class="step-name">💪 Flessioni ×30 — #16</div></div><div class="step-r"><span class="step-min">3 min</span></div></div></div>
+        <div class="step"><div class="step-row"><div class="step-l"><div class="step-name">🧘 Stretching — #17</div></div><div class="step-r"><span class="step-min">11 min</span></div></div></div>
+        <div class="step tot-row"><div class="step-row"><div class="step-l"><div class="step-name">✅ TOTALE</div><div class="step-sub">35+5+4+4+3+4+3+8+3+11</div></div><div class="step-r"><span class="step-min tot">80 min ✓</span></div></div></div>
+        <div class="vids"><span class="vids-lbl">🎥 Video oggi:</span>
+          <a class="vpill" href="https://www.youtube.com/results?search_query=isometria+quadricipite+ginocchio+riabilitazione" target="_blank">#1</a>
+          <a class="vpill" href="https://www.youtube.com/results?search_query=straight+leg+raise+SLR+riabilitazione+ginocchio" target="_blank">#2</a>
+          <a class="vpill" href="https://www.youtube.com/results?search_query=terminal+knee+extension+TKE+VMO+riabilitazione" target="_blank">#3</a>
+          <a class="vpill" href="https://www.youtube.com/results?search_query=wall+squat+isometrico+ginocchio+progressione" target="_blank">#4</a>
+          <a class="vpill" href="https://www.youtube.com/results?search_query=clam+shell+abduzione+anca+elastico+ginocchio" target="_blank">#5</a>
+          <a class="vpill" href="https://www.youtube.com/results?search_query=glute+bridge+ponte+glutei+fisioterapia" target="_blank">#6</a>
+          <a class="vpill" href="https://www.youtube.com/results?search_query=addominali+crunch+4+serie+30+ripetizioni+varianti" target="_blank">#15</a>
+          <a class="vpill" href="https://www.youtube.com/results?search_query=flessioni+tecnica+corretta+progressione" target="_blank">#16</a>
+        </div>
+      </div>
+    </details>
+
+    <details>
+      <summary>
+        <div class="sum-dot p1">GIO</div>
+        <div class="sum-body"><div class="sum-top"><div class="sum-name">🏊 Nuoto + Esercizi in acqua</div><div class="sum-right"><span class="sum-dur">75 min</span><span class="sum-arr">▼</span></div></div><div class="sum-hint">Acqua completa · Video #12 #13</div></div>
+      </summary>
+      <div class="det-inner">
+        <div class="det-head">⏱ 75 min totali</div>
+        <div class="step"><div class="step-row"><div class="step-l"><div class="step-name">🏊 Nuoto crawl/dorsale</div><div class="step-sub">FC max 115 · virata a T aperta</div></div><div class="step-r"><span class="step-min act">35 min</span></div></div></div>
+        <div class="step"><div class="step-row"><div class="step-l"><div class="step-name">💪 Calci a bordo vasca</div><div class="step-sub">3×2 min/gamba · quads in scarico</div></div><div class="step-r"><span class="step-min">6 min</span></div></div></div>
+        <div class="step"><div class="step-row"><div class="step-l"><div class="step-name">🚶 Camminate in acqua</div></div><div class="step-r"><span class="step-min">10 min</span></div></div></div>
+        <div class="step"><div class="step-row"><div class="step-l"><div class="step-name">💪 Sollevamento ginocchio in acqua</div><div class="step-sub">3×15/lato</div></div><div class="step-r"><span class="step-min">5 min</span></div></div></div>
+        <div class="step"><div class="step-row"><div class="step-l"><div class="step-name">🧘 Stretching bordo</div></div><div class="step-r"><span class="step-min">19 min</span></div></div></div>
+        <div class="step tot-row"><div class="step-row"><div class="step-l"><div class="step-name">✅ TOTALE</div><div class="step-sub">35+6+10+5+19</div></div><div class="step-r"><span class="step-min tot">75 min ✓</span></div></div></div>
+        <div class="vids"><span class="vids-lbl">🎥 Video oggi:</span>
+          <a class="vpill" href="https://www.youtube.com/results?search_query=nuoto+stile+libero+crawl+tecnica+principianti+italiano" target="_blank">#12 <small>Crawl</small></a>
+          <a class="vpill" href="https://www.youtube.com/results?search_query=nuoto+dorsale+tecnica+tutorial+italiano" target="_blank">#13 <small>Dorsale</small></a>
+        </div>
+      </div>
+    </details>
+
+    <details>
+      <summary>
+        <div class="sum-dot p1">VEN</div>
+        <div class="sum-body"><div class="sum-top"><div class="sum-name">🚴 Cyclette + Forza busto + Core</div><div class="sum-right"><span class="sum-dur">75 min</span><span class="sum-arr">▼</span></div></div><div class="sum-hint">Manubri seduto · Video #6 #15 #16 #17</div></div>
+      </summary>
+      <div class="det-inner">
+        <div class="det-head">⏱ 75 min totali</div>
+        <div class="step"><div class="step-row"><div class="step-l"><div class="step-name">🚴 Risc. + Cyclette aerobica</div><div class="step-sub">FC 100–115 · res. 1–2/10</div></div><div class="step-r"><span class="step-min act">40 min</span></div></div></div>
+        <div class="step"><div class="step-row"><div class="step-l"><div class="step-name">💪 Curl bicipiti (manubri, seduto)</div><div class="step-sub">3×12</div></div><div class="step-r"><span class="step-min">4 min</span></div></div></div>
+        <div class="step"><div class="step-row"><div class="step-l"><div class="step-name">💪 Tricipiti overhead (manubri, seduto)</div><div class="step-sub">3×12</div></div><div class="step-r"><span class="step-min">4 min</span></div></div></div>
+        <div class="step"><div class="step-row"><div class="step-l"><div class="step-name">💪 Press spalle (manubri, seduto)</div><div class="step-sub">3×10</div></div><div class="step-r"><span class="step-min">4 min</span></div></div></div>
+        <div class="step"><div class="step-row"><div class="step-l"><div class="step-name">💪 Ponte Glutei — #6</div><div class="step-sub">3×15 · 3 sec isometria</div></div><div class="step-r"><span class="step-min">3 min</span><span class="step-pain p-ok">no dolore</span></div></div></div>
+        <div class="step"><div class="step-row"><div class="step-l"><div class="step-name">🔥 Addominali 4×30 — #15</div></div><div class="step-r"><span class="step-min">8 min</span></div></div></div>
+        <div class="step"><div class="step-row"><div class="step-l"><div class="step-name">💪 Flessioni ×30 — #16</div></div><div class="step-r"><span class="step-min">3 min</span></div></div></div>
+        <div class="step"><div class="step-row"><div class="step-l"><div class="step-name">🧘 Stretching — #17</div></div><div class="step-r"><span class="step-min">9 min</span></div></div></div>
+        <div class="step tot-row"><div class="step-row"><div class="step-l"><div class="step-name">✅ TOTALE</div><div class="step-sub">40+4+4+4+3+8+3+9</div></div><div class="step-r"><span class="step-min tot">75 min ✓</span></div></div></div>
+        <div class="vids"><span class="vids-lbl">🎥 Video oggi:</span>
+          <a class="vpill" href="https://www.youtube.com/results?search_query=glute+bridge+ponte+glutei+fisioterapia" target="_blank">#6</a>
+          <a class="vpill" href="https://www.youtube.com/results?search_query=addominali+crunch+4+serie+30+ripetizioni+varianti" target="_blank">#15</a>
+          <a class="vpill" href="https://www.youtube.com/results?search_query=flessioni+tecnica+corretta+progressione" target="_blank">#16</a>
+          <a class="vpill" href="https://www.youtube.com/results?search_query=stretching+ginocchio+flessori+anca+IT+band" target="_blank">#17</a>
+        </div>
+      </div>
+    </details>
+
+    <details>
+      <summary>
+        <div class="sum-dot p1">SAB</div>
+        <div class="sum-body"><div class="sum-top"><div class="sum-name">🏊 Nuoto libero + Meditazione</div><div class="sum-right"><span class="sum-dur">60 min</span><span class="sum-arr">▼</span></div></div><div class="sum-hint">Momento meditativo · Video #12</div></div>
+      </summary>
+      <div class="det-inner">
+        <div class="det-head">⏱ 60 min totali</div>
+        <div class="step"><div class="step-row"><div class="step-l"><div class="step-name">🏊 Nuoto rilassato</div><div class="step-sub">Crawl lento + dorsale · FC max 110 · pensa ai tuoi boschi</div></div><div class="step-r"><span class="step-min act">45 min</span></div></div></div>
+        <div class="step"><div class="step-row"><div class="step-l"><div class="step-name">🧘 Stretching + Respirazione</div><div class="step-sub">Il tuo momento meditativo — sostituisce la corsa nel bosco</div></div><div class="step-r"><span class="step-min">15 min</span></div></div></div>
+        <div class="step tot-row"><div class="step-row"><div class="step-l"><div class="step-name">✅ TOTALE</div><div class="step-sub">45+15</div></div><div class="step-r"><span class="step-min tot">60 min ✓</span></div></div></div>
+        <div class="vids"><span class="vids-lbl">🎥 Video oggi:</span>
+          <a class="vpill" href="https://www.youtube.com/results?search_query=nuoto+stile+libero+crawl+tecnica+principianti+italiano" target="_blank">#12 <small>Crawl</small></a>
+        </div>
+      </div>
+    </details>
+
+    <details>
+      <summary>
+        <div class="sum-dot rest">DOM</div>
+        <div class="sum-body"><div class="sum-top"><div class="sum-name">💤 Riposo attivo</div><div class="sum-right"><span class="sum-dur">20 min</span><span class="sum-arr">▼</span></div></div><div class="sum-hint">Camminata lenta · Ghiaccio · Video #18</div></div>
+      </summary>
+      <div class="det-inner">
+        <div class="step"><div class="step-row"><div class="step-l"><div class="step-name">🚶 Camminata lentissima o yoga</div><div class="step-sub">Nessuno sforzo</div></div><div class="step-r"><span class="step-min">20 min</span></div></div></div>
+        <div class="step"><div class="step-row"><div class="step-l"><div class="step-name">🧊 Ghiaccio ginocchio sx</div><div class="step-sub">20 min con panno · mentre guardi la TV</div></div><div class="step-r"><span class="step-min">20 min</span></div></div></div>
+        <div class="step"><div class="step-row"><div class="step-l"><div class="step-name">💪 Isometria Quad. (opzionale) — #1</div><div class="step-sub">2×15 · solo se vuoi</div></div><div class="step-r" style="color:var(--grey);font-size:11px">opzionale</div></div></div>
+        <div class="vids"><span class="vids-lbl">🎥 Video oggi:</span>
+          <a class="vpill" href="https://www.youtube.com/results?search_query=yoga+mattutino+sportivi+runners+20+minuti+italiano" target="_blank">#18 <small>Yoga</small></a>
+        </div>
+      </div>
+    </details>
+
+    <div class="card blue"><p><strong>Progressione:</strong> Sett. 1–4 esattamente come sopra · Sett. 5–8: +5 min, cyclette res. 2–3/10 · Sett. 9–12: wall squat 45°, cavigliere 1 kg → poi visita ortopedica.</p></div>
+  </div>
+
+  <!-- FASE 2 -->
+  <div class="sec">
+    <div class="sec-title g2">🏊 Fase 2 — Mesi 4, 5, 6</div>
+    <div class="card" style="background:#EAF2FB;border-left:4px solid var(--g2)"><p><strong>Prima di iniziare: visita ortopedica.</strong> Video da studiare: #7 (step up) #8 (lunge) #9 (RDL). Il sabato: primo trail — il tuo bosco!</p></div>
+
+    <details><summary><div class="sum-dot p2">LUN</div><div class="sum-body"><div class="sum-top"><div class="sum-name">🚴 Cyclette media + Rinforzo + Core</div><div class="sum-right"><span class="sum-dur">85 min</span><span class="sum-arr">▼</span></div></div><div class="sum-hint">FC 120–135 · res. 4–5 · Video #7 #8 #15 #16 #17</div></div></summary>
+    <div class="det-inner"><div class="det-head">⏱ 85 min</div>
+      <div class="step"><div class="step-row"><div class="step-l"><div class="step-name">🚴 Cyclette con intervalli</div><div class="step-sub">FC 120–135 · res. 4–5 · 5' facile / 3' moderato × 5</div></div><div class="step-r"><span class="step-min act">45 min</span><span class="step-pain p-ok">Z3</span></div></div></div>
+      <div class="step"><div class="step-row"><div class="step-l"><div class="step-name">💪 Squat al muro 30→45° </div><div class="step-sub">4×45 sec</div></div><div class="step-r"><span class="step-min">4 min</span><span class="step-pain p-2">max 2/10</span></div></div></div>
+      <div class="step"><div class="step-row"><div class="step-l"><div class="step-name">💪 Step Up rialzo 10 cm — #7</div><div class="step-sub">3×12/gamba · discesa lenta 3 sec</div></div><div class="step-r"><span class="step-min">5 min</span><span class="step-pain p-2">max 2/10</span></div></div></div>
+      <div class="step"><div class="step-row"><div class="step-l"><div class="step-name">💪 Affondo statico — #8</div><div class="step-sub">3×30 sec/gamba</div></div><div class="step-r"><span class="step-min">4 min</span><span class="step-pain p-3">max 3/10</span></div></div></div>
+      <div class="step"><div class="step-row"><div class="step-l"><div class="step-name">🔥 Addominali 4×30 — #15</div></div><div class="step-r"><span class="step-min">8 min</span></div></div></div>
+      <div class="step"><div class="step-row"><div class="step-l"><div class="step-name">💪 Flessioni ×30 — #16</div></div><div class="step-r"><span class="step-min">3 min</span></div></div></div>
+      <div class="step"><div class="step-row"><div class="step-l"><div class="step-name">🧘 Stretching — #17</div></div><div class="step-r"><span class="step-min">16 min</span></div></div></div>
+      <div class="step tot-row"><div class="step-row"><div class="step-l"><div class="step-name">✅ TOTALE</div><div class="step-sub">45+4+5+4+8+3+16</div></div><div class="step-r"><span class="step-min tot">85 min ✓</span></div></div></div>
+      <div class="vids"><span class="vids-lbl">🎥</span><a class="vpill" href="https://www.youtube.com/results?search_query=step+up+riabilitazione+ginocchio+rialzo+basso" target="_blank">#7</a><a class="vpill" href="https://www.youtube.com/results?search_query=affondo+lunge+isometrico+statico+ginocchio" target="_blank">#8</a><a class="vpill" href="https://www.youtube.com/results?search_query=addominali+crunch+4+serie+30+ripetizioni+varianti" target="_blank">#15</a><a class="vpill" href="https://www.youtube.com/results?search_query=flessioni+tecnica+corretta+progressione" target="_blank">#16</a><a class="vpill" href="https://www.youtube.com/results?search_query=stretching+ginocchio+flessori+anca+IT+band" target="_blank">#17</a></div>
+    </div></details>
+
+    <details><summary><div class="sum-dot p2">MAR</div><div class="sum-body"><div class="sum-top"><div class="sum-name">🏊 Nuoto 50 vasche + Core</div><div class="sum-right"><span class="sum-dur">80 min</span><span class="sum-arr">▼</span></div></div><div class="sum-hint">FC max 130 · Video #12 #15 #16</div></div></summary>
+    <div class="det-inner"><div class="det-head">⏱ 80 min</div>
+      <div class="step"><div class="step-row"><div class="step-l"><div class="step-name">🏊 Risc. crawl lento</div></div><div class="step-r"><span class="step-min">10 min</span></div></div></div>
+      <div class="step"><div class="step-row"><div class="step-l"><div class="step-name">🏊 50 vasche crawl progressivo</div><div class="step-sub">FC max 130 · 25m: 50v · 10m: usa il tempo (50 min)</div></div><div class="step-r"><span class="step-min act">50 min</span></div></div></div>
+      <div class="step"><div class="step-row"><div class="step-l"><div class="step-name">🔥 Addominali 4×30 + Flessioni × 30</div><div class="step-sub">A bordo vasca</div></div><div class="step-r"><span class="step-min">12 min</span></div></div></div>
+      <div class="step"><div class="step-row"><div class="step-l"><div class="step-name">🧘 Stretching</div></div><div class="step-r"><span class="step-min">8 min</span></div></div></div>
+      <div class="step tot-row"><div class="step-row"><div class="step-l"><div class="step-name">✅ TOTALE</div><div class="step-sub">10+50+12+8</div></div><div class="step-r"><span class="step-min tot">80 min ✓</span></div></div></div>
+      <div class="vids"><span class="vids-lbl">🎥</span><a class="vpill" href="https://www.youtube.com/results?search_query=nuoto+stile+libero+crawl+tecnica+principianti+italiano" target="_blank">#12</a><a class="vpill" href="https://www.youtube.com/results?search_query=addominali+crunch+4+serie+30+ripetizioni+varianti" target="_blank">#15</a><a class="vpill" href="https://www.youtube.com/results?search_query=flessioni+tecnica+corretta+progressione" target="_blank">#16</a></div>
+    </div></details>
+
+    <details><summary><div class="sum-dot p2">MER</div><div class="sum-body"><div class="sum-top"><div class="sum-name">🚶 Camminata + Rinforzo + Core</div><div class="sum-right"><span class="sum-dur">85 min</span><span class="sum-arr">▼</span></div></div><div class="sum-hint">5–6 km/h · Video #7 #9 #15 #16</div></div></summary>
+    <div class="det-inner"><div class="det-head">⏱ 85 min</div>
+      <div class="step"><div class="step-row"><div class="step-l"><div class="step-name">🚶 Camminata veloce su piano</div><div class="step-sub">5–6 km/h · FC 115–125</div></div><div class="step-r"><span class="step-min act">40 min</span></div></div></div>
+      <div class="step"><div class="step-row"><div class="step-l"><div class="step-name">💪 Step Up 10–15 cm — #7</div><div class="step-sub">3×12/gamba</div></div><div class="step-r"><span class="step-min">5 min</span><span class="step-pain p-2">max 2/10</span></div></div></div>
+      <div class="step"><div class="step-row"><div class="step-l"><div class="step-name">💪 Romanian Deadlift 5–8 kg — #9</div><div class="step-sub">3×12</div></div><div class="step-r"><span class="step-min">4 min</span></div></div></div>
+      <div class="step"><div class="step-row"><div class="step-l"><div class="step-name">💪 Clam Shell elastico</div><div class="step-sub">3×20/lato</div></div><div class="step-r"><span class="step-min">4 min</span></div></div></div>
+      <div class="step"><div class="step-row"><div class="step-l"><div class="step-name">🔥 Addominali 4×30 + Flessioni</div></div><div class="step-r"><span class="step-min">11 min</span></div></div></div>
+      <div class="step"><div class="step-row"><div class="step-l"><div class="step-name">🧘 Stretching</div></div><div class="step-r"><span class="step-min">21 min</span></div></div></div>
+      <div class="step tot-row"><div class="step-row"><div class="step-l"><div class="step-name">✅ TOTALE</div><div class="step-sub">40+5+4+4+11+21</div></div><div class="step-r"><span class="step-min tot">85 min ✓</span></div></div></div>
+      <div class="vids"><span class="vids-lbl">🎥</span><a class="vpill" href="https://www.youtube.com/results?search_query=step+up+riabilitazione+ginocchio+rialzo+basso" target="_blank">#7</a><a class="vpill" href="https://www.youtube.com/results?search_query=romanian+deadlift+manubri+tecnica+corretta+italiano" target="_blank">#9</a><a class="vpill" href="https://www.youtube.com/results?search_query=addominali+crunch+4+serie+30+ripetizioni+varianti" target="_blank">#15</a><a class="vpill" href="https://www.youtube.com/results?search_query=flessioni+tecnica+corretta+progressione" target="_blank">#16</a></div>
+    </div></details>
+
+    <details><summary><div class="sum-dot p2">GIO</div><div class="sum-body"><div class="sum-top"><div class="sum-name">🚴 Cyclette HIIT + Core</div><div class="sum-right"><span class="sum-dur">75 min</span><span class="sum-arr">▼</span></div></div><div class="sum-hint">Intervalli + Plank · Video #14 #15 #16 #17</div></div></summary>
+    <div class="det-inner"><div class="det-head">⏱ 75 min</div>
+      <div class="step"><div class="step-row"><div class="step-l"><div class="step-name">🚴 Cyclette intervallata</div><div class="step-sub">2' Z3 / 3' Z2 × 6</div></div><div class="step-r"><span class="step-min act">30 min</span></div></div></div>
+      <div class="step"><div class="step-row"><div class="step-l"><div class="step-name">💪 Plank front. + lat. + Dead Bug</div><div class="step-sub">3×40" front · 3×30" lato/lato · 3×10 dead bug</div></div><div class="step-r"><span class="step-min">12 min</span></div></div></div>
+      <div class="step"><div class="step-row"><div class="step-l"><div class="step-name">🔥 Addominali 4×30 + Flessioni</div></div><div class="step-r"><span class="step-min">11 min</span></div></div></div>
+      <div class="step"><div class="step-row"><div class="step-l"><div class="step-name">🧘 Stretching</div></div><div class="step-r"><span class="step-min">22 min</span></div></div></div>
+      <div class="step tot-row"><div class="step-row"><div class="step-l"><div class="step-name">✅ TOTALE</div><div class="step-sub">30+12+11+22</div></div><div class="step-r"><span class="step-min tot">75 min ✓</span></div></div></div>
+      <div class="vids"><span class="vids-lbl">🎥</span><a class="vpill" href="https://www.youtube.com/results?search_query=cyclette+riabilitazione+ginocchio+altezza+sella" target="_blank">#14</a><a class="vpill" href="https://www.youtube.com/results?search_query=addominali+crunch+4+serie+30+ripetizioni+varianti" target="_blank">#15</a><a class="vpill" href="https://www.youtube.com/results?search_query=flessioni+tecnica+corretta+progressione" target="_blank">#16</a><a class="vpill" href="https://www.youtube.com/results?search_query=stretching+ginocchio+flessori+anca+IT+band" target="_blank">#17</a></div>
+    </div></details>
+
+    <details><summary><div class="sum-dot p2">VEN</div><div class="sum-body"><div class="sum-top"><div class="sum-name">🏊 Nuoto avanzato + Core</div><div class="sum-right"><span class="sum-dur">80 min</span><span class="sum-arr">▼</span></div></div><div class="sum-hint">50' nuoto + acquagym · Video #12 #13 #15 #16</div></div></summary>
+    <div class="det-inner"><div class="det-head">⏱ 80 min</div>
+      <div class="step"><div class="step-row"><div class="step-l"><div class="step-name">🏊 Nuoto crawl/dorsale</div></div><div class="step-r"><span class="step-min act">40 min</span></div></div></div>
+      <div class="step"><div class="step-row"><div class="step-l"><div class="step-name">🏊 Acquagym</div><div class="step-sub">Calci laterali · squat in acqua · salti</div></div><div class="step-r"><span class="step-min">18 min</span></div></div></div>
+      <div class="step"><div class="step-row"><div class="step-l"><div class="step-name">🔥 Addominali 4×30 + Flessioni</div></div><div class="step-r"><span class="step-min">11 min</span></div></div></div>
+      <div class="step"><div class="step-row"><div class="step-l"><div class="step-name">🧘 Stretching</div></div><div class="step-r"><span class="step-min">11 min</span></div></div></div>
+      <div class="step tot-row"><div class="step-row"><div class="step-l"><div class="step-name">✅ TOTALE</div><div class="step-sub">40+18+11+11</div></div><div class="step-r"><span class="step-min tot">80 min ✓</span></div></div></div>
+      <div class="vids"><span class="vids-lbl">🎥</span><a class="vpill" href="https://www.youtube.com/results?search_query=nuoto+stile+libero+crawl+tecnica+principianti+italiano" target="_blank">#12</a><a class="vpill" href="https://www.youtube.com/results?search_query=nuoto+dorsale+tecnica+tutorial+italiano" target="_blank">#13</a><a class="vpill" href="https://www.youtube.com/results?search_query=addominali+crunch+4+serie+30+ripetizioni+varianti" target="_blank">#15</a><a class="vpill" href="https://www.youtube.com/results?search_query=flessioni+tecnica+corretta+progressione" target="_blank">#16</a></div>
+    </div></details>
+
+    <details style="border:2px solid var(--g1)"><summary><div class="sum-dot p1">SAB</div><div class="sum-body"><div class="sum-top"><div class="sum-name">🌲 TRAIL — Il tuo bosco!</div><div class="sum-right"><span class="sum-dur">80 min</span><span class="sum-arr">▼</span></div></div><div class="sum-hint">Sentiero piano · FC &lt;130 · Alzati all'alba</div></div></summary>
+    <div class="det-inner"><div class="det-head">⏱ 80 min</div>
+      <div class="step"><div class="step-row"><div class="step-l"><div class="step-name">🌲 Camminata trail sentiero piano</div><div class="step-sub">Scarpe trail · FC &lt;130 · stesso orario della tua vecchia corsa · i caprioli ci sono ancora</div></div><div class="step-r"><span class="step-min act">60 min</span></div></div></div>
+      <div class="step"><div class="step-row"><div class="step-l"><div class="step-name">🔥 Addominali 4×30 + Flessioni al rientro</div></div><div class="step-r"><span class="step-min">11 min</span></div></div></div>
+      <div class="step"><div class="step-row"><div class="step-l"><div class="step-name">🧘 Stretching</div></div><div class="step-r"><span class="step-min">9 min</span></div></div></div>
+      <div class="step tot-row"><div class="step-row"><div class="step-l"><div class="step-name">✅ TOTALE</div><div class="step-sub">60+11+9</div></div><div class="step-r"><span class="step-min tot">80 min ✓</span></div></div></div>
+      <div class="vids"><span class="vids-lbl">🎥</span><a class="vpill" href="https://www.youtube.com/results?search_query=addominali+crunch+4+serie+30+ripetizioni+varianti" target="_blank">#15</a><a class="vpill" href="https://www.youtube.com/results?search_query=flessioni+tecnica+corretta+progressione" target="_blank">#16</a><a class="vpill" href="https://www.youtube.com/results?search_query=stretching+ginocchio+flessori+anca+IT+band" target="_blank">#17</a></div>
+    </div></details>
+
+    <details><summary><div class="sum-dot rest">DOM</div><div class="sum-body"><div class="sum-top"><div class="sum-name">💤 Riposo attivo</div><div class="sum-right"><span class="sum-dur">30 min</span><span class="sum-arr">▼</span></div></div><div class="sum-hint">Yoga o stretching · Video #18</div></div></summary>
+    <div class="det-inner">
+      <div class="step"><div class="step-row"><div class="step-l"><div class="step-name">🧘 Yoga per sportivi</div></div><div class="step-r"><span class="step-min">30 min</span></div></div></div>
+      <div class="vids"><span class="vids-lbl">🎥</span><a class="vpill" href="https://www.youtube.com/results?search_query=yoga+mattutino+sportivi+runners+20+minuti+italiano" target="_blank">#18 <small>Yoga</small></a></div>
+    </div></details>
+  </div>
+
+  <!-- FASE 3 -->
+  <div class="sec">
+    <div class="sec-title g3">🏃 Fase 3 — Mesi 7–12</div>
+    <div class="card" style="background:#F5EEF8;border-left:4px solid var(--g3)"><p><strong>Prima di correre: visita ortopedica.</strong> Studia Video #10 (Run/Walk) e #11 (tecnica trail).</p></div>
+    <div class="tw"><table><thead><tr><th>Periodo</th><th>Metodo</th><th>Durata</th><th>Video</th></tr></thead><tbody>
+      <tr><td><strong>Sett. 1–2</strong></td><td>1'/4'</td><td>30 min</td><td><a href="https://www.youtube.com/results?search_query=run+walk+method+ritorno+corsa+infortunio" target="_blank">#10</a></td></tr>
+      <tr><td><strong>Sett. 3–4</strong></td><td>2'/3'</td><td>35 min</td><td><a href="https://www.youtube.com/results?search_query=run+walk+method+ritorno+corsa+infortunio" target="_blank">#10</a></td></tr>
+      <tr><td><strong>Sett. 5–6</strong></td><td>3'/2'</td><td>40 min</td><td><a href="https://www.youtube.com/results?search_query=run+walk+method+ritorno+corsa+infortunio" target="_blank">#10</a></td></tr>
+      <tr><td><strong>Sett. 7–8</strong></td><td>4'/1'</td><td>45 min</td><td><a href="https://www.youtube.com/results?search_query=run+walk+method+ritorno+corsa+infortunio" target="_blank">#10</a> <a href="https://www.youtube.com/results?search_query=trail+running+tecnica+discesa+protezione+ginocchio" target="_blank">#11</a></td></tr>
+      <tr><td><strong>Mese 9–10</strong></td><td>Corsa 6:30–7:30/km</td><td>40–55'</td><td><a href="https://www.youtube.com/results?search_query=trail+running+tecnica+discesa+protezione+ginocchio" target="_blank">#11</a></td></tr>
+      <tr><td><strong>Mese 11–12</strong></td><td>Regime multisport</td><td>60–80'</td><td><a href="https://www.youtube.com/results?search_query=trail+running+tecnica+discesa+protezione+ginocchio" target="_blank">#11</a></td></tr>
+    </tbody></table></div>
+
+    <details><summary><div class="sum-dot p3">LUN</div><div class="sum-body"><div class="sum-top"><div class="sum-name">🌲 CORSA Bosco + Core</div><div class="sum-right"><span class="sum-dur">75 min</span><span class="sum-arr">▼</span></div></div><div class="sum-hint">6:00/km · FC 130–145 · ~10 km · Video #11 #15 #16</div></div></summary>
+    <div class="det-inner"><div class="det-head">⏱ 75 min</div>
+      <div class="step"><div class="step-row"><div class="step-l"><div class="step-name">🌲 Corsa bosco sterrato</div><div class="step-sub">Ritmo 6:00/km · FC 130–145 · alba presto — questo è il tuo momento!</div></div><div class="step-r"><span class="step-min act">55 min</span></div></div></div>
+      <div class="step"><div class="step-row"><div class="step-l"><div class="step-name">🔥 Addominali 4×30 + Flessioni + Stretching</div></div><div class="step-r"><span class="step-min">20 min</span></div></div></div>
+      <div class="step tot-row"><div class="step-row"><div class="step-l"><div class="step-name">✅ TOTALE</div><div class="step-sub">55+20</div></div><div class="step-r"><span class="step-min tot">75 min ✓</span></div></div></div>
+      <div class="vids"><span class="vids-lbl">🎥</span><a class="vpill" href="https://www.youtube.com/results?search_query=trail+running+tecnica+discesa+protezione+ginocchio" target="_blank">#11</a><a class="vpill" href="https://www.youtube.com/results?search_query=addominali+crunch+4+serie+30+ripetizioni+varianti" target="_blank">#15</a><a class="vpill" href="https://www.youtube.com/results?search_query=flessioni+tecnica+corretta+progressione" target="_blank">#16</a></div>
+    </div></details>
+
+    <details><summary><div class="sum-dot p3">MAR</div><div class="sum-body"><div class="sum-top"><div class="sum-name">🚴 Cyclette + Core avanzato</div><div class="sum-right"><span class="sum-dur">80 min</span><span class="sum-arr">▼</span></div></div><div class="sum-hint">FC 125–135 · res. 6 · Video #14 #15 #16</div></div></summary>
+    <div class="det-inner"><div class="det-head">⏱ 80 min</div>
+      <div class="step"><div class="step-row"><div class="step-l"><div class="step-name">🚴 Cyclette FC 125–135 · res. 6/10</div></div><div class="step-r"><span class="step-min act">50 min</span></div></div></div>
+      <div class="step"><div class="step-row"><div class="step-l"><div class="step-name">💪 RDL 12 kg + Plank 60"</div></div><div class="step-r"><span class="step-min">9 min</span></div></div></div>
+      <div class="step"><div class="step-row"><div class="step-l"><div class="step-name">🔥 Addominali 4×30 + Flessioni + Stretching</div></div><div class="step-r"><span class="step-min">21 min</span></div></div></div>
+      <div class="step tot-row"><div class="step-row"><div class="step-l"><div class="step-name">✅ TOTALE</div><div class="step-sub">50+9+21</div></div><div class="step-r"><span class="step-min tot">80 min ✓</span></div></div></div>
+      <div class="vids"><span class="vids-lbl">🎥</span><a class="vpill" href="https://www.youtube.com/results?search_query=cyclette+riabilitazione+ginocchio+altezza+sella" target="_blank">#14</a><a class="vpill" href="https://www.youtube.com/results?search_query=addominali+crunch+4+serie+30+ripetizioni+varianti" target="_blank">#15</a><a class="vpill" href="https://www.youtube.com/results?search_query=flessioni+tecnica+corretta+progressione" target="_blank">#16</a></div>
+    </div></details>
+
+    <details><summary><div class="sum-dot p3">MER</div><div class="sum-body"><div class="sum-top"><div class="sum-name">🌲 CORSA breve + Core</div><div class="sum-right"><span class="sum-dur">65 min</span><span class="sum-arr">▼</span></div></div><div class="sum-hint">5:45/km · ~7 km · Video #11 #15 #16</div></div></summary>
+    <div class="det-inner"><div class="det-head">⏱ 65 min</div>
+      <div class="step"><div class="step-row"><div class="step-l"><div class="step-name">🌲 Corsa bosco</div><div class="step-sub">Ritmo 5:45/km</div></div><div class="step-r"><span class="step-min act">45 min</span></div></div></div>
+      <div class="step"><div class="step-row"><div class="step-l"><div class="step-name">🔥 Addominali + Flessioni + Stretching</div></div><div class="step-r"><span class="step-min">20 min</span></div></div></div>
+      <div class="step tot-row"><div class="step-row"><div class="step-l"><div class="step-name">✅ TOTALE</div><div class="step-sub">45+20</div></div><div class="step-r"><span class="step-min tot">65 min ✓</span></div></div></div>
+      <div class="vids"><span class="vids-lbl">🎥</span><a class="vpill" href="https://www.youtube.com/results?search_query=trail+running+tecnica+discesa+protezione+ginocchio" target="_blank">#11</a><a class="vpill" href="https://www.youtube.com/results?search_query=addominali+crunch+4+serie+30+ripetizioni+varianti" target="_blank">#15</a><a class="vpill" href="https://www.youtube.com/results?search_query=flessioni+tecnica+corretta+progressione" target="_blank">#16</a></div>
+    </div></details>
+
+    <details><summary><div class="sum-dot p3">GIO</div><div class="sum-body"><div class="sum-top"><div class="sum-name">🏊 Nuoto 1000 m + Core</div><div class="sum-right"><span class="sum-dur">80 min</span><span class="sum-arr">▼</span></div></div><div class="sum-hint">Recupero articolare · Video #12 #15 #16</div></div></summary>
+    <div class="det-inner"><div class="det-head">⏱ 80 min</div>
+      <div class="step"><div class="step-row"><div class="step-l"><div class="step-name">🏊 Nuoto 1000m</div><div class="step-sub">20v crawl + 10v dorsale (25m) · oppure 55 min a casa</div></div><div class="step-r"><span class="step-min act">55 min</span></div></div></div>
+      <div class="step"><div class="step-row"><div class="step-l"><div class="step-name">🔥 Addominali + Flessioni + Stretching</div></div><div class="step-r"><span class="step-min">25 min</span></div></div></div>
+      <div class="step tot-row"><div class="step-row"><div class="step-l"><div class="step-name">✅ TOTALE</div><div class="step-sub">55+25</div></div><div class="step-r"><span class="step-min tot">80 min ✓</span></div></div></div>
+      <div class="vids"><span class="vids-lbl">🎥</span><a class="vpill" href="https://www.youtube.com/results?search_query=nuoto+stile+libero+crawl+tecnica+principianti+italiano" target="_blank">#12</a><a class="vpill" href="https://www.youtube.com/results?search_query=addominali+crunch+4+serie+30+ripetizioni+varianti" target="_blank">#15</a><a class="vpill" href="https://www.youtube.com/results?search_query=flessioni+tecnica+corretta+progressione" target="_blank">#16</a></div>
+    </div></details>
+
+    <details><summary><div class="sum-dot p3">VEN</div><div class="sum-body"><div class="sum-top"><div class="sum-name">🌲 CORSA + Salita + Core</div><div class="sum-right"><span class="sum-dur">80 min</span><span class="sum-arr">▼</span></div></div><div class="sum-hint">Dislivello 200–300m · FC max 148 · Video #11</div></div></summary>
+    <div class="det-inner"><div class="det-head">⏱ 80 min</div>
+      <div class="step"><div class="step-row"><div class="step-l"><div class="step-name">🌲 Trail con dislivello</div><div class="step-sub">Cammina le salite se dolore · FC max 148</div></div><div class="step-r"><span class="step-min act">55 min</span></div></div></div>
+      <div class="step"><div class="step-row"><div class="step-l"><div class="step-name">🔥 Addominali + Flessioni + Stretching</div></div><div class="step-r"><span class="step-min">25 min</span></div></div></div>
+      <div class="step tot-row"><div class="step-row"><div class="step-l"><div class="step-name">✅ TOTALE</div><div class="step-sub">55+25</div></div><div class="step-r"><span class="step-min tot">80 min ✓</span></div></div></div>
+      <div class="vids"><span class="vids-lbl">🎥</span><a class="vpill" href="https://www.youtube.com/results?search_query=trail+running+tecnica+discesa+protezione+ginocchio" target="_blank">#11</a><a class="vpill" href="https://www.youtube.com/results?search_query=addominali+crunch+4+serie+30+ripetizioni+varianti" target="_blank">#15</a><a class="vpill" href="https://www.youtube.com/results?search_query=flessioni+tecnica+corretta+progressione" target="_blank">#16</a></div>
+    </div></details>
+
+    <details><summary><div class="sum-dot p3">SAB</div><div class="sum-body"><div class="sum-top"><div class="sum-name">🚴 Cyclette HIIT o Trail lungo</div><div class="sum-right"><span class="sum-dur">90 min</span><span class="sum-arr">▼</span></div></div><div class="sum-hint">Alterna ogni settimana · Video #11 #14</div></div></summary>
+    <div class="det-inner"><div class="det-head">⏱ alterna settimanalmente</div>
+      <div class="step"><div class="step-row"><div class="step-l"><div class="step-name">Sett. dispari: 🚴 Cyclette HIIT</div><div class="step-sub">30 min Z3 intervallato</div></div><div class="step-r"><span class="step-min act">30 min</span></div></div></div>
+      <div class="step"><div class="step-row"><div class="step-l"><div class="step-name">Sett. pari: 🌲 Trail lungo lento</div><div class="step-sub">12–15 km · 7:00–8:00/km</div></div><div class="step-r"><span class="step-min act">80 min</span></div></div></div>
+      <div class="step"><div class="step-row"><div class="step-l"><div class="step-name">🔥 Addominali + Flessioni + Stretching</div></div><div class="step-r"><span class="step-min">20 min</span></div></div></div>
+      <div class="vids"><span class="vids-lbl">🎥</span><a class="vpill" href="https://www.youtube.com/results?search_query=trail+running+tecnica+discesa+protezione+ginocchio" target="_blank">#11</a><a class="vpill" href="https://www.youtube.com/results?search_query=cyclette+riabilitazione+ginocchio+altezza+sella" target="_blank">#14</a></div>
+    </div></details>
+
+    <details><summary><div class="sum-dot rest">DOM</div><div class="sum-body"><div class="sum-top"><div class="sum-name">💤 Riposo assoluto</div><div class="sum-right"><span class="sum-dur">20–30 min</span><span class="sum-arr">▼</span></div></div><div class="sum-hint">Natura anche da fermo · Video #18</div></div></summary>
+    <div class="det-inner">
+      <div class="step"><div class="step-row"><div class="step-l"><div class="step-name">🧘 Stretching leggero o yoga</div><div class="step-sub">Ghiaccio se necessario</div></div><div class="step-r"><span class="step-min">20 min</span></div></div></div>
+      <div class="vids"><span class="vids-lbl">🎥</span><a class="vpill" href="https://www.youtube.com/results?search_query=yoga+mattutino+sportivi+runners+20+minuti+italiano" target="_blank">#18</a></div>
+    </div></details>
+  </div>
+
+</div><!-- /p-piano -->
+
+<!-- ── NUOTO ───────────────────────────────────────────────── -->
+<div class="page" id="p-nuoto">
+  <div class="sec">
+    <div class="sec-title g2">🏊 Nuoto — Protocollo per Fase</div>
+    <div class="card warn"><p><strong>⚠️ VIETATO rana Fasi 1–2.</strong> Consentiti: crawl (#12) e dorsale (#13).<br><strong>Virata a T aperta sempre:</strong> tocchi parete → fermi 1 sec → giri lentamente. Vietata capriola.</p></div>
+    <details><summary><div class="sum-dot nu">🌿</div><div class="sum-body"><div class="sum-top"><div class="sum-name">Fase 1 — Sessione tipo</div><div class="sum-right"><span class="sum-arr">▼</span></div></div><div class="sum-hint">~700m totali · 35–40 min</div></div></summary>
+    <div class="det-inner"><p>Riscaldamento 200m: crawl lento + dorsale alternati.<br><br>Corpo 400m: 8×50m crawl con 30" recupero.<br><br>Defaticamento 100m: dorsale lento + stretching.<br><br><strong>Casa 10m: 70 vasche o 35–40 min</strong></p></div></details>
+    <details><summary><div class="sum-dot nu">🏊</div><div class="sum-body"><div class="sum-top"><div class="sum-name">Fase 2 — Sessione tipo</div><div class="sum-right"><span class="sum-arr">▼</span></div></div><div class="sum-hint">~1400m · 50–55 min</div></div></summary>
+    <div class="det-inner"><p>Riscaldamento 300m: crawl + dorsale + drill.<br><br>Corpo 800m: 4×200m crawl (45" rec) o 1000m continui.<br><br>Gambe 200m: tavola + calci crawl.<br><br>Defaticamento 100m.<br><br><strong>Casa 10m: 140 vasche o 50–55 min</strong></p></div></details>
+    <details><summary><div class="sum-dot nu">🏃</div><div class="sum-body"><div class="sum-top"><div class="sum-name">Fase 3 — Sessione tipo</div><div class="sum-right"><span class="sum-arr">▼</span></div></div><div class="sum-hint">~1800m · 60–65 min</div></div></summary>
+    <div class="det-inner"><p>Riscaldamento 400m: crawl + dorsale + drill.<br><br>Corpo 1200m: 6×200m (30" rec) o 1500m continui.<br><br>Defaticamento 200m.<br><br><strong>Obiettivo: 2 km continui entro mese 12</strong><br><strong>Casa 10m: 180 vasche o 60–65 min</strong></p></div></details>
+  </div>
+
+  <div class="sec">
+    <div class="sec-title g2">🏠 Casa (10m) vs Comunale vs Olimpica</div>
+    <div class="pool-wrap">
+      <table>
+        <thead><tr><th>Sessione</th><th>🏠 10m</th><th>🏊 25m</th><th>🏟 50m</th><th>Tempo</th></tr></thead>
+        <tbody>
+          <tr><td colspan="5" class="ph1">🌿 FASE 1 — totale sessione</td></tr>
+          <tr><td>Riscaldamento</td><td>20</td><td>8</td><td>4</td><td>~8'</td></tr>
+          <tr><td>Corpo principale</td><td>40</td><td>16</td><td>8</td><td>~20'</td></tr>
+          <tr><td>Defaticamento</td><td>10</td><td>4</td><td>2</td><td>~5'</td></tr>
+          <tr><td><strong>TOTALE F1</strong></td><td><strong>70</strong></td><td><strong>28</strong></td><td><strong>14</strong></td><td><strong>~35'</strong></td></tr>
+          <tr><td colspan="5" class="ph2">🏊 FASE 2 — totale sessione</td></tr>
+          <tr><td>Riscaldamento</td><td>30</td><td>12</td><td>6</td><td>~12'</td></tr>
+          <tr><td>Corpo principale</td><td>80</td><td>32</td><td>16</td><td>~35'</td></tr>
+          <tr><td>Gambe</td><td>20</td><td>8</td><td>4</td><td>~10'</td></tr>
+          <tr><td>Defaticamento</td><td>10</td><td>4</td><td>2</td><td>~5'</td></tr>
+          <tr><td><strong>TOTALE F2</strong></td><td><strong>140</strong></td><td><strong>56</strong></td><td><strong>28</strong></td><td><strong>~55'</strong></td></tr>
+          <tr><td colspan="5" class="ph3">🏃 FASE 3 — totale sessione</td></tr>
+          <tr><td>Riscaldamento</td><td>40</td><td>16</td><td>8</td><td>~16'</td></tr>
+          <tr><td>Corpo principale</td><td>120</td><td>48</td><td>24</td><td>~45'</td></tr>
+          <tr><td>Defaticamento</td><td>20</td><td>8</td><td>4</td><td>~8'</td></tr>
+          <tr><td><strong>TOTALE F3</strong></td><td><strong>180</strong></td><td><strong>72</strong></td><td><strong>36</strong></td><td><strong>~65'</strong></td></tr>
+          <tr><td><strong>Obiet. 2km</strong></td><td><strong>200</strong></td><td><strong>80</strong></td><td><strong>40</strong></td><td><strong>~70'</strong></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card gold"><p><strong>💡 Vasca da 10m:</strong> Per sessioni lunghe usa il <strong>cronometro</strong> invece di contare le vasche. Per riscaldamento e defaticamento conta normalmente.</p></div>
+  </div>
+
+  <div class="sec">
+    <div class="sec-title warn">❤️ Zone Frequenza Cardiaca</div>
+    <div class="card warn"><p>FC massima (55 anni): <strong>165 bpm</strong>. PA >160 prima dell'allenamento → solo stretching.</p></div>
+    <div class="fcz fz1"><h4>Z1 &lt;100 bpm — Riscaldamento / domenica</h4><p>Puoi cantare.</p></div>
+    <div class="fcz fz2"><h4>Z2 100–120 bpm — Tutta la Fase 1</h4><p>Puoi parlare facilmente.</p></div>
+    <div class="fcz fz3"><h4>Z3 120–135 bpm — Fase 2</h4><p>Parli a frasi brevi.</p></div>
+    <div class="fcz fz4"><h4>Z4 135–148 bpm — Solo Fase 3</h4><p>Difficile parlare. Max 15 min.</p></div>
+    <div class="fcz fz5"><h4>Z5 &gt;150 bpm — ⛔ VIETATA</h4><p>MAI Fasi 1–2. Evitare con ipertensione.</p></div>
+  </div>
+</div><!-- /p-nuoto -->
+
+<!-- ── VIDEO ──────────────────────────────────────────────── -->
+<div class="page" id="p-video">
+  <div class="sec">
+    <div class="sec-title">🎥 Video #1–19</div>
+    <div class="card blue"><p>Tocca un video per aprire la ricerca YouTube. Il numero corrisponde a quello indicato in ogni giorno del piano.</p></div>
+
+    <div class="vi-card">
+      <div class="vi-band">💪 Fase 1 — Isometrie</div>
+      <a class="vi-item" href="https://www.youtube.com/results?search_query=isometria+quadricipite+ginocchio+riabilitazione" target="_blank"><div class="vi-num">1</div><div class="vi-text"><div class="vi-title">Isometria Quadricipite Seduto</div><div class="vi-desc">Il più importante di tutta la Fase 1 — ogni giorno</div><span class="vi-tag vt1">Fase 1 · ogni giorno</span></div></a>
+      <a class="vi-item" href="https://www.youtube.com/results?search_query=straight+leg+raise+SLR+riabilitazione+ginocchio" target="_blank"><div class="vi-num">2</div><div class="vi-text"><div class="vi-title">Sollevamento Gamba Tesa (SLR)</div><div class="vi-desc">Supino, 45°, 2 sec hold, 3 sec discesa</div><span class="vi-tag vt1">Fase 1</span></div></a>
+      <a class="vi-item" href="https://www.youtube.com/results?search_query=terminal+knee+extension+TKE+VMO+riabilitazione" target="_blank"><div class="vi-num">3</div><div class="vi-text"><div class="vi-title">TKE — Isometria Terminale VMO</div><div class="vi-desc">Asciugamano sotto il ginocchio, estendi completamente</div><span class="vi-tag vt1">Fase 1</span></div></a>
+      <a class="vi-item" href="https://www.youtube.com/results?search_query=wall+squat+isometrico+ginocchio+progressione" target="_blank"><div class="vi-num">4</div><div class="vi-text"><div class="vi-title">Wall Squat Isometrico</div><div class="vi-desc">Progressione 20→30→45→60°, inizia 15 sec</div><span class="vi-tag vt1">Fase 1</span></div></a>
+      <a class="vi-item" href="https://www.youtube.com/results?search_query=clam+shell+abduzione+anca+elastico+ginocchio" target="_blank"><div class="vi-num">5</div><div class="vi-text"><div class="vi-title">Clam Shell — Abduzione Anca</div><div class="vi-desc">Cavigliera 0.5–1 kg. Stabilizzatori laterali ginocchio</div><span class="vi-tag vt1">Fase 1</span></div></a>
+      <a class="vi-item" href="https://www.youtube.com/results?search_query=glute+bridge+ponte+glutei+fisioterapia" target="_blank"><div class="vi-num">6</div><div class="vi-text"><div class="vi-title">Ponte Glutei (Glute Bridge)</div><div class="vi-desc">Isometria 3 sec in alto. Catena posteriore</div><span class="vi-tag vt1">Fase 1</span></div></a>
+    </div>
+
+    <div class="vi-card">
+      <div class="vi-band">🏊 Fase 2 — Rinforzo</div>
+      <a class="vi-item" href="https://www.youtube.com/results?search_query=step+up+riabilitazione+ginocchio+rialzo+basso" target="_blank"><div class="vi-num">7</div><div class="vi-text"><div class="vi-title">Step Up su Rialzo Basso</div><div class="vi-desc">Discesa lenta 3 sec. Catena cinetica chiusa</div><span class="vi-tag vt2">Fase 2</span></div></a>
+      <a class="vi-item" href="https://www.youtube.com/results?search_query=affondo+lunge+isometrico+statico+ginocchio" target="_blank"><div class="vi-num">8</div><div class="vi-text"><div class="vi-title">Affondo Statico (Lunge)</div><div class="vi-desc">Tieni 30 sec. Ginocchio non oltre la punta del piede</div><span class="vi-tag vt2">Fase 2</span></div></a>
+      <a class="vi-item" href="https://www.youtube.com/results?search_query=romanian+deadlift+manubri+tecnica+corretta" target="_blank"><div class="vi-num">9</div><div class="vi-text"><div class="vi-title">Romanian Deadlift manubri</div><div class="vi-desc">5–8 kg. Catena posteriore. Ottimo per colesterolo</div><span class="vi-tag vt2">Fase 2</span></div></a>
+    </div>
+
+    <div class="vi-card">
+      <div class="vi-band">🏃 Fase 3 — Corsa</div>
+      <a class="vi-item" href="https://www.youtube.com/results?search_query=run+walk+method+ritorno+corsa+infortunio" target="_blank"><div class="vi-num">10</div><div class="vi-text"><div class="vi-title">Run/Walk Method</div><div class="vi-desc">Reintroduzione progressiva corsa — mesi 7–8</div><span class="vi-tag vt3">Fase 3</span></div></a>
+      <a class="vi-item" href="https://www.youtube.com/results?search_query=trail+running+tecnica+discesa+protezione+ginocchio" target="_blank"><div class="vi-num">11</div><div class="vi-text"><div class="vi-title">Trail Running — Tecnica Discesa</div><div class="vi-desc">Protezione ginocchio su sterrato</div><span class="vi-tag vt3">Fase 3</span></div></a>
+    </div>
+
+    <div class="vi-card">
+      <div class="vi-band">🏊 Nuoto</div>
+      <a class="vi-item" href="https://www.youtube.com/results?search_query=nuoto+stile+libero+crawl+tecnica+principianti+italiano" target="_blank"><div class="vi-num">12</div><div class="vi-text"><div class="vi-title">Nuoto Crawl — Tecnica</div><div class="vi-desc">Stile libero, respiro bilaterale ogni 3 bracciate</div><span class="vi-tag vtn">Nuoto · ogni sessione</span></div></a>
+      <a class="vi-item" href="https://www.youtube.com/results?search_query=nuoto+dorsale+tecnica+tutorial+italiano" target="_blank"><div class="vi-num">13</div><div class="vi-text"><div class="vi-title">Nuoto Dorsale — Tecnica</div><div class="vi-desc">Zero torsione sul ginocchio</div><span class="vi-tag vtn">Nuoto</span></div></a>
+    </div>
+
+    <div class="vi-card">
+      <div class="vi-band">🚴 Cyclette · 🔥 Core · 🧘 Stretch · ❤️ Salute</div>
+      <a class="vi-item" href="https://www.youtube.com/results?search_query=cyclette+riabilitazione+ginocchio+altezza+sella+cadenza" target="_blank"><div class="vi-num">14</div><div class="vi-text"><div class="vi-title">Cyclette in Riabilitazione</div><div class="vi-desc">Setup: altezza sella, cadenza 60–80 RPM</div><span class="vi-tag vtb">Cyclette</span></div></a>
+      <a class="vi-item" href="https://www.youtube.com/results?search_query=addominali+crunch+4+serie+30+ripetizioni+varianti" target="_blank"><div class="vi-num">15</div><div class="vi-text"><div class="vi-title">Addominali 4×30 — Crunch e Varianti</div><div class="vi-desc">120 totali: crunch, obliqui, gambe alzate</div><span class="vi-tag vtc">Core · ogni giorno</span></div></a>
+      <a class="vi-item" href="https://www.youtube.com/results?search_query=flessioni+tecnica+corretta+progressione+varianti" target="_blank"><div class="vi-num">16</div><div class="vi-text"><div class="vi-title">Flessioni — Tecnica e Progressioni</div><div class="vi-desc">30 flessioni con varianti per avanzare</div><span class="vi-tag vtc">Core · ogni giorno</span></div></a>
+      <a class="vi-item" href="https://www.youtube.com/results?search_query=stretching+ginocchio+flessori+anca+IT+band+defaticamento" target="_blank"><div class="vi-num">17</div><div class="vi-text"><div class="vi-title">Stretching Ginocchio + Flessori</div><div class="vi-desc">IT band, polpaccio — defaticamento obbligatorio</div><span class="vi-tag vts">Stretching · ogni giorno</span></div></a>
+      <a class="vi-item" href="https://www.youtube.com/results?search_query=yoga+mattutino+sportivi+runners+20+minuti+italiano" target="_blank"><div class="vi-num">18</div><div class="vi-text"><div class="vi-title">Yoga Mattutino per Sportivi</div><div class="vi-desc">20 min — domenica di riposo</div><span class="vi-tag vts">Stretching</span></div></a>
+      <a class="vi-item" href="https://www.youtube.com/results?search_query=ipertensione+arteriosa+sport+frequenza+cardiaca+sicurezza" target="_blank"><div class="vi-num">19</div><div class="vi-text"><div class="vi-title">Ipertensione e Sport</div><div class="vi-desc">Zone FC, precauzioni antipertensivi — guarda PRIMA di iniziare</div><span class="vi-tag vth">Salute · prima di iniziare</span></div></a>
+    </div>
+  </div>
+</div><!-- /p-video -->
+
+<!-- ── TRACKER ─────────────────────────────────────────────── -->
+<div class="page" id="p-tracker">
+  <div class="sec">
+    <div class="sec-title">📊 Tracker Progressi</div>
+    <div class="card blue"><p>Misura ogni lunedì mattina a digiuno. I dati restano salvati nel browser.</p></div>
+    <div class="tgrid" id="tGrid"></div>
+    <button class="save-btn" onclick="saveT()">💾 Salva progressi</button>
+    <div class="save-ok" id="saveOk">✅ Salvato!</div>
+  </div>
+</div><!-- /p-tracker -->
+
+<!-- ══ NAV BOTTOM ════════════════════════════════════════════ -->
+<nav class="tabnav tabnav-bot">
+  <label for="t-home"><span class="ti">🏠</span>Info</label>
+  <label for="t-piano"><span class="ti">📅</span>Piano</label>
+  <label for="t-nuoto"><span class="ti">🏊</span>Nuoto</label>
+  <label for="t-video"><span class="ti">🎥</span>Video</label>
+  <label for="t-tracker"><span class="ti">📊</span>Tracker</label>
+</nav>
+
+</div><!-- /tabs-wrap -->
+
+<script>
+// Solo il tracker usa JS — tutto il resto è CSS puro
+const MONTHS=['Mese 1','Mese 2','Mese 3','Mese 4','Mese 5','Mese 6',
+              'Mese 7','Mese 8','Mese 9','Mese 10','Mese 11','Mese 12'];
+const FIELDS=[{k:'w',l:'Peso kg'},{k:'p',l:'Dolore 0–10'},{k:'r',l:'Km corsa'},{k:'s',l:'Min nuoto'}];
+function buildT(){
+  const g=document.getElementById('tGrid');
+  const sv=JSON.parse(localStorage.getItem('rehab_t')||'{}');
+  g.innerHTML='';
+  MONTHS.forEach(function(m,i){
+    const d=document.createElement('div');d.className='tm';
+    let h='<h4>'+m+'</h4>';
+    FIELDS.forEach(function(f){
+      const v=sv[i]&&sv[i][f.k]?sv[i][f.k]:'';
+      h+='<div class="tf"><label>'+f.l+'</label><input type="text" inputmode="decimal" id="t'+i+f.k+'" value="'+v+'" placeholder="—"></div>';
+    });
+    d.innerHTML=h;g.appendChild(d);
+  });
+}
+function saveT(){
+  var data={};
+  MONTHS.forEach(function(m,i){
+    data[i]={};
+    FIELDS.forEach(function(f){var el=document.getElementById('t'+i+f.k);if(el)data[i][f.k]=el.value;});
+  });
+  localStorage.setItem('rehab_t',JSON.stringify(data));
+  var ok=document.getElementById('saveOk');
+  ok.style.display='block';
+  setTimeout(function(){ok.style.display='none';},2500);
+}
+buildT();
+</script>
+</body>
+</html>
